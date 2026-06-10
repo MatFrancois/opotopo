@@ -322,3 +322,11 @@ table.dataTable tbody td {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
+/* ===========================
+   Randonnées hivernales
+   =========================== */
+.hivernal-label {
+    color: #4fa8d8;
+    font-weight: 600;
+}
+
