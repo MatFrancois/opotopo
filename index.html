@@ -8,9 +8,6 @@
     <meta name="keywords" content="randonnée, montagne, trekking, alpinisme, France">
     
     <title>OPOTOPO - Explorateur de Randonnées</title>
-    <script src="https://unpkg.com/maplibre-gl@^5.9.0/dist/maplibre-gl.js"></script>
-    <script src="https://loc8.us/maplibre-gl-vector-text-protocol/dist/maplibre-gl-vector-text-protocol.js"></script>
-    <link href="https://unpkg.com/maplibre-gl@^5.9.0/dist/maplibre-gl.css" rel="stylesheet" />
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     
@@ -21,6 +18,10 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.0/css/responsive.dataTables.css">
     
+    <!-- Font Awesome (icônes) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer">
+    
     <!-- Styles personnalisés -->
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -30,155 +31,135 @@
         <div class="container">
             <div class="row">
                 <div class="col-12">
-                    <div class="notebook-cell">
-                        <h1 class="text-center display-1 mb-4">
-                            🏔️ Opotopo
-                        </h1>
-                        
+                    <div class="notebook-cell text-center pb-0">
+                        <h1 class="display-4 mb-1">🏔️ Opotopo</h1>
+                    </div>
+                    <div class="notebook-cell pt-0">
                         <!-- Filtre par région -->
                         <div class="mb-3">
-                            <strong>
-                                <i class="fas fa-filter me-1"></i>Région :
-                            </strong>
-                            <div id="region-filters" class="text-center mt-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-map-marked-alt me-1"></i>Région
+                            </label>
+                            <div id="region-filters">
                                 <!-- Les boutons de région seront ajoutés ici par JavaScript -->
                             </div>
                         </div>
-                        
-                        <!-- Boutons de contrôle -->
-                        <div class="mt-3">
-                            <button class="btn btn-secondary btn-sm" 
-                                    type="button" 
-                                    data-bs-toggle="collapse" 
-                                    data-bs-target="#advanced-filters" 
-                                    aria-expanded="false" 
-                                    aria-controls="advanced-filters">
-                                <i class="fas fa-sliders-h me-1"></i>Filtres avancés
-                            </button>
-                            <button class="btn btn-danger btn-sm ms-2" id="clear-all-filters">
-                                <i class="fas fa-times me-1"></i>Réinitialiser
-                            </button>
+
+                        <!-- Champ départ depuis -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4 col-sm-6 col-12">
+                                <label for="depart-ville" class="form-label fw-bold">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Départ depuis
+                                </label>
+                                <div class="ville-autocomplete-wrapper" style="position: relative; width: 100%;">
+                                    <input type="text"
+                                           id="depart-ville"
+                                           placeholder="Saisissez une ville"
+                                           class="form-control"
+                                           aria-label="Ville de départ"
+                                           autocomplete="off"
+                                           style="width: 100%;">
+                                    <div id="ville-autocomplete" class="autocomplete-suggestions"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 col-12">
+                                <label for="distance-max" class="form-label fw-bold">Distance max (km)</label>
+                                <input type="number"
+                                       id="distance-max"
+                                       placeholder="Ex: 100"
+                                       class="form-control"
+                                       aria-label="Distance maximale en km"
+                                       min="1"
+                                       step="1">
+                            </div>
+                            <div class="col-md-5 col-sm-12 col-12 d-flex align-items-end">
+                                <small id="distance-info" class="text-muted" style="padding-bottom: 0.5rem;"></small>
+                            </div>
                         </div>
-                        
-                        <!-- Filtres avancés (collapsible) -->
-                        <div class="collapse mt-3" id="advanced-filters">
-                            <div class="card card-body">
-                                <div class="row">
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="alt-min">Altitude (m)</label>
-                                        <input type="number" 
-                                               id="alt-min" 
-                                               placeholder="Min" 
-                                               class="form-control form-control-sm mb-2"
-                                               aria-label="Altitude minimum">
-                                        <input type="number" 
-                                               id="alt-max" 
-                                               placeholder="Max" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Altitude maximum">
-                                    </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="niveau-select">Niveau</label>
-                                        <select id="niveau-select" 
-                                                class="form-select form-select-sm"
-                                                aria-label="Sélection du niveau">
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="rando-filter">Randonnée</label>
-                                        <input type="text" 
-                                               id="rando-filter" 
-                                               placeholder="Filtrer" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Filtre par nom de randonnée">
-                                    </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="temps-max">Temps (min)</label>
-                                        <input type="number" 
-                                               id="temps-max" 
-                                               placeholder="Max" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Temps maximum">
-                                    </div>
-                                </div>
-                                <div class="row mt-3">
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="deniv-min">Dénivelé (m)</label>
-                                        <input type="number" 
-                                               id="deniv-min" 
-                                               placeholder="Min" 
-                                               class="form-control form-control-sm mb-2"
-                                               aria-label="Dénivelé minimum">
-                                        <input type="number" 
-                                               id="deniv-max" 
-                                               placeholder="Max" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Dénivelé maximum">
-                                    </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="dist-min">Distance (km)</label>
-                                        <input type="number" 
-                                               id="dist-min" 
-                                               placeholder="Min" 
-                                               class="form-control form-control-sm mb-2"
-                                               aria-label="Distance minimum">
-                                        <input type="number" 
-                                               id="dist-max" 
-                                               placeholder="Max" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Distance maximum">
-                                    </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="vallees-filter">Vallées</label>
-                                        <input type="text" 
-                                               id="vallees-filter" 
-                                               placeholder="Filtrer" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Filtre par vallée">
-                                    </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label>Équipement</label>
-                                        <div class="form-check">
-                                            <input class="form-check-input" 
-                                                   type="checkbox" 
-                                                   id="piolet-check">
-                                            <label class="form-check-label" for="piolet-check">
-                                                Piolet requis
-                                            </label>
+
+                        <!-- Filtres avancés -->
+                        <div class="card card-body" id="advanced-filters">
+                            <div class="row g-4">
+                                <div class="col-md-6 col-xl-3">
+                                    <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                                        <i class="fas fa-mountain me-1"></i>Altitude &amp; Dénivelé
+                                    </h6>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label for="alt-min" class="form-label small">Altitude min (m)</label>
+                                            <input type="number" id="alt-min" placeholder="Min" class="form-control form-control-sm" aria-label="Altitude minimum">
                                         </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" 
-                                                   type="checkbox" 
-                                                   id="crampons-check">
-                                            <label class="form-check-label" for="crampons-check">
-                                                Crampons requis
-                                            </label>
+                                        <div class="col-6">
+                                            <label for="alt-max" class="form-label small">Altitude max (m)</label>
+                                            <input type="number" id="alt-max" placeholder="Max" class="form-control form-control-sm" aria-label="Altitude maximum">
+                                        </div>
+                                        <div class="col-6">
+                                            <label for="deniv-min" class="form-label small">Dénivelé min (m)</label>
+                                            <input type="number" id="deniv-min" placeholder="Min" class="form-control form-control-sm" aria-label="Dénivelé minimum">
+                                        </div>
+                                        <div class="col-6">
+                                            <label for="deniv-max" class="form-label small">Dénivelé max (m)</label>
+                                            <input type="number" id="deniv-max" placeholder="Max" class="form-control form-control-sm" aria-label="Dénivelé maximum">
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row mt-3">
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="pop-min">N commentaires (min)</label>
-                                        <input type="number" 
-                                               id="pop-min" 
-                                               placeholder="Min" 
-                                               class="form-control form-control-sm"
-                                               aria-label="Nombre minimum de commentaires">
+                                <div class="col-md-6 col-xl-3">
+                                    <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                                        <i class="fas fa-route me-1"></i>Distance &amp; Temps
+                                    </h6>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label for="dist-min" class="form-label small">Distance min (km)</label>
+                                            <input type="number" id="dist-min" placeholder="Min" class="form-control form-control-sm" aria-label="Distance minimum">
+                                        </div>
+                                        <div class="col-6">
+                                            <label for="dist-max" class="form-label small">Distance max (km)</label>
+                                            <input type="number" id="dist-max" placeholder="Max" class="form-control form-control-sm" aria-label="Distance maximum">
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="temps-max" class="form-label small">Temps max (min)</label>
+                                            <input type="number" id="temps-max" placeholder="Max" class="form-control form-control-sm" aria-label="Temps maximum">
+                                        </div>
                                     </div>
-                                    <div class="col-md-3 col-sm-6 col-12">
-                                        <label for="note-min">Note</label>
-                                        <input type="number" 
-                                               id="note-min" 
-                                               placeholder="Min" 
-                                               class="form-control form-control-sm mb-2" 
-                                               step="0.1"
-                                               aria-label="Note minimum">
-                                        <input type="number" 
-                                               id="note-max" 
-                                               placeholder="Max" 
-                                               class="form-control form-control-sm" 
-                                               step="0.1"
-                                               aria-label="Note maximum">
+                                </div>
+                                <div class="col-md-6 col-xl-3">
+                                    <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                                        <i class="fas fa-water me-1"></i>Vallées &amp; Note
+                                    </h6>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label for="vallees-select" class="form-label small">Vallées</label>
+                                            <select id="vallees-select" class="form-select form-select-sm" multiple size="4" aria-label="Filtre par vallée (sélection multiple)"></select>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="note-filter" class="form-label small">Note</label>
+                                            <select id="note-filter" class="form-select form-select-sm" aria-label="Filtre par présence de note">
+                                                <option value="">Toutes</option>
+                                                <option value="avec">Avec note</option>
+                                                <option value="sans">Sans note</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-xl-3">
+                                    <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                                        <i class="fas fa-toolbox me-1"></i>Équipement
+                                    </h6>
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               id="piolet-check">
+                                        <label class="form-check-label" for="piolet-check">
+                                            Piolet requis
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               id="crampons-check">
+                                        <label class="form-check-label" for="crampons-check">
+                                            Crampons requis
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -188,19 +169,40 @@
             </div>
         </div>
     </header>
-    
-    <!-- Table des randonnées -->
-    <main>
+
+    <!-- Barre de résultats -->
+    <div class="sticky-top bg-white border-bottom shadow-sm" id="results-bar">
+        <div class="container-fluid d-flex flex-wrap align-items-center gap-2 py-2">
+            <span id="results-count" class="fw-bold text-nowrap"></span>
+            <div id="active-filters-chips" class="d-flex flex-wrap gap-2 flex-grow-1"></div>
+            <button class="btn btn-outline-secondary btn-sm" id="clear-all-filters">
+                <i class="fas fa-undo me-1"></i>Réinitialiser
+            </button>
+        </div>
+    </div>
+
     <!-- Table des randonnées -->
     <main>
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12">
+                    <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
+                        <div class="flex-grow-1" id="niveau-filters">
+                            <strong class="me-2"><i class="fas fa-hiking me-1"></i>Niveau :</strong>
+                            <!-- Les boutons de niveau seront ajoutés ici par JavaScript -->
+                        </div>
+                        <div style="max-width: 250px; width: 100%;">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" id="global-search" placeholder="Rechercher..." class="form-control" aria-label="Recherche globale">
+                            </div>
+                        </div>
+                    </div>
                     <table id="randonnees-table" class="display compact nowrap" style="width:100%">
                         <thead>
                             <tr>
                                 <th>Altitude (m)</th>
-                                <th>Niveau</th>
+                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="👡 marcheur · 👟 randonneur · 🥾 montagnard · 🧗 grimpeur">Niveau <i class="fas fa-circle-info text-muted"></i></th>
                                 <th>Randonnée</th>
                                 <th>Temps</th>
                                 <th>Dénivelé (m)</th>
@@ -210,7 +212,7 @@
                                 <th>Piolet</th>
                                 <th>Crampons</th>
                                 <th>N coms</th>
-                                <th>Note</th>
+                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="Moyenne ± écart-type des notes des commentaires (0 à 4). Calculée à partir de 6 commentaires minimum.">Note <i class="fas fa-circle-info text-muted"></i></th>
                                 <th>URL</th>
                             </tr>
                         </thead>
@@ -218,9 +220,6 @@
                             <!-- Les données seront insérées ici par JavaScript -->
                         </tbody>
                     </table>
-                    <p class="mt-3">
-                        <b>Niveaux :</b> 👡 marcheur | 👟 randonneur | 🥾 montagnard | 🧗 grimpeur
-                    </p>
                 </div>
             </div>
         </div>
@@ -231,9 +230,6 @@
         <div class="container">
             <div class="row">
                 <div class="col-12">
-                    <div class="notebook-cell">
-                        <div id="map" style="height: 600px; width: 80%; margin: 20px auto 0 auto;"></div>
-                    </div>
                     <div class="notebook-cell">
                         <h2>Méthodologie</h2>
                         <p>
@@ -275,11 +271,9 @@
     <script src="https://cdn.datatables.net/responsive/3.0.0/js/dataTables.responsive.js"></script>
     
     <!-- Scripts de l'application -->
-    <script src="js/config.js"></script>
-    <script src="js/table.js"></script>
-    <script src="js/filters.js"></script>
-    <script src="js/main.js"></script>
-    <!-- Minimap must load after table is populated -->
-    <script src="js/minimap.js"></script>
+    <script src="js/config.js?v=6"></script>
+    <script src="js/table.js?v=6"></script>
+    <script src="js/filters.js?v=6"></script>
+    <script src="js/main.js?v=6"></script>
 </body>
 </html>

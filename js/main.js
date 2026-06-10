@@ -18,28 +18,30 @@
         // Initialise DataTables
         console.log('Initialisation de DataTables...');
         const table = tableManager.initializeDataTable();
-        
-        // Listen to DataTables events to update minimap when table changes
-        table.on('draw.dt', function() {
-            // 'draw' event fires after pagination, filtering, or sorting
-            console.log('Table updated - refreshing GPX tracks...');
-            if (typeof window.updateMinimapGpx === 'function') {
-                // Small delay to ensure DOM is updated
-                setTimeout(() => window.updateMinimapGpx(), 100);
-            }
-        });
-        
+
         // Initialise le gestionnaire de filtres
         const filterManager = new FilterManager(table);
-        
+        await filterManager.initializeFilters();
+
         // Crée les boutons de région
         const regions = tableManager.getUniqueRegions();
         filterManager.createRegionButtons(regions);
-        
-        // Remplit le sélecteur de niveaux
+
+        // Crée les boutons de niveau
         const niveaux = tableManager.getUniqueNiveaux();
-        filterManager.populateNiveauSelector(niveaux);
-        
+        filterManager.createNiveauButtons(niveaux);
+
+        // Remplit le sélecteur multiple de vallées
+        const vallees = tableManager.getUniqueVallees();
+        filterManager.populateValleesSelector(vallees);
+
+        // Met à jour le compteur de résultats et les chips à chaque redessin
+        table.on('draw.dt', () => filterManager.updateResultsBar());
+        filterManager.updateResultsBar();
+
+        // Initialise les tooltips Bootstrap (en-têtes de colonnes)
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
+
         console.log('Application initialisée avec succès!');
         
     } catch (error) {

@@ -9,6 +9,19 @@ class TableManager {
     }
 
     /**
+     * Échappe les caractères HTML pour prévenir les injections XSS
+     */
+    escapeHtml(str) {
+        if (str == null) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    /**
      * Charge les données depuis le fichier JSON
      */
     async loadData() {
@@ -31,33 +44,27 @@ class TableManager {
     populateTable() {
         const tbody = document.querySelector('#randonnees-table tbody');
         tbody.innerHTML = ''; // Vide le tableau
+        const e = (v) => this.escapeHtml(v);
 
         this.data.forEach((rando) => {
             const row = document.createElement('tr');
-            // expose the rid on the row for other modules (minimap)
-            // console.log(rando.rid)
-            // console.log('cc')
             if (rando.rid !== undefined) {
                 row.dataset.rid = rando.rid;
             }
-            // Store key info in data attributes for minimap popup
-            row.dataset.randonnee = rando.randonnee || '';
-            row.dataset.kms = rando.kms || '';
-            row.dataset.deniv = rando.deniv || '';
             row.innerHTML = `
-                <td>${rando.alt}</td>
-                <td>${rando.niveaux}</td>
-                <td>${rando.randonnee}</td>
-                <td>${rando.temps_minute}</td>
-                <td>${rando.deniv}</td>
-                <td>${rando.kms}</td>
-                <td>${rando.regions}</td>
-                <td>${rando.vallees}</td>
-                <td>${rando.piolet}</td>
-                <td>${rando.crampons}</td>
-                <td>${rando.n_com}</td>
-                <td>${rando.note ? rando.note.toFixed(1) : ''} ± ${rando.note_sd ? rando.note_sd.toFixed(1) : ''}</td>
-                <td><a href="${rando.url}" target="_blank">Lien</a></td>
+                <td>${e(rando.alt)}</td>
+                <td>${e(rando.niveaux)}</td>
+                <td>${e(rando.randonnee)}</td>
+                <td>${e(rando.temps_minute)}</td>
+                <td>${e(rando.deniv)}</td>
+                <td>${e(rando.kms)}</td>
+                <td>${e(rando.regions)}</td>
+                <td>${e(rando.vallees)}</td>
+                <td>${e(rando.piolet)}</td>
+                <td>${e(rando.crampons)}</td>
+                <td>${e(rando.n_com)}</td>
+                <td>${rando.note != null ? rando.note.toFixed(1) + ' ± ' + (rando.note_sd != null ? rando.note_sd.toFixed(1) : '?') : ''}</td>
+                <td><a href="${e(rando.url)}" target="_blank" rel="noopener noreferrer">Lien</a></td>
             `;
             tbody.appendChild(row);
         });
@@ -83,6 +90,13 @@ class TableManager {
      */
     getUniqueNiveaux() {
         return [...new Set(this.data.map(r => r.niveaux))].sort();
+    }
+
+    /**
+     * Extrait les vallées uniques des données
+     */
+    getUniqueVallees() {
+        return [...new Set(this.data.map(r => r.vallees).filter(Boolean))].sort();
     }
 
     /**

@@ -8,6 +8,9 @@ const CONFIG = {
     
     // Configuration DataTables
     dataTableConfig: {
+        layout: {
+            topEnd: null
+        },
         responsive: {
             details: {
                 type: 'column',
