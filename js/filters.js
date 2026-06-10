@@ -297,6 +297,7 @@ class FilterManager {
         const distMax = this.parseFilterValue($('#dist-max').val(), Infinity);
         const pioletChecked = $('#piolet-check').is(':checked');
         const cramponsChecked = $('#crampons-check').is(':checked');
+        const hivernalChecked = $('#hivernal-check').is(':checked');
         const noteFilter = $('#note-filter').val();
 
         // Applique les filtres de colonne (vallées)
@@ -319,6 +320,7 @@ class FilterManager {
             $('#dist-max').val() !== '' ||
             pioletChecked ||
             cramponsChecked ||
+            hivernalChecked ||
             noteFilter !== '';
 
         // Si aucun filtre n'est actif, applique juste les filtres de colonne et redessine
@@ -350,6 +352,12 @@ class FilterManager {
 
             // Vérifie si crampons sont requis (doit être égal à 1 ou "1")
             if (cramponsChecked && data[9] != 1) return false;
+
+            // Filtre les randonnées hivernales uniquement
+            if (hivernalChecked) {
+                const row = this.table.row(dataIndex).node();
+                if ($(row).data('type') !== 'Hivernal') return false;
+            }
 
             // Filtre selon la présence ou non d'une note
             const hasNote = String(data[11] || '').trim() !== '';
@@ -822,6 +830,16 @@ class FilterManager {
                 label: 'Crampons requis',
                 onRemove: () => {
                     $('#crampons-check').prop('checked', false);
+                    this.applyAdvancedFilters();
+                }
+            });
+        }
+
+        if ($('#hivernal-check').is(':checked')) {
+            chips.push({
+                label: '❄️ Hivernal uniquement',
+                onRemove: () => {
+                    $('#hivernal-check').prop('checked', false);
                     this.applyAdvancedFilters();
                 }
             });

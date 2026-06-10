@@ -51,10 +51,15 @@ class TableManager {
             if (rando.rid !== undefined) {
                 row.dataset.rid = rando.rid;
             }
+            row.dataset.type = rando.type || '';
+            const isHivernal = rando.type === 'Hivernal';
+            const randonneeLabel = isHivernal
+                ? `<span class="hivernal-label">❄️ ${e(rando.randonnee)}</span>`
+                : e(rando.randonnee);
             row.innerHTML = `
                 <td>${e(rando.alt)}</td>
                 <td>${e(rando.niveaux)}</td>
-                <td>${e(rando.randonnee)}</td>
+                <td>${randonneeLabel}</td>
                 <td>${e(rando.temps_minute)}</td>
                 <td>${e(rando.deniv)}</td>
                 <td>${e(rando.kms)}</td>
