@@ -51,6 +51,10 @@ class TableManager {
             if (rando.rid !== undefined) {
                 row.dataset.rid = rando.rid;
             }
+            // Store key info in data attributes for minimap popup
+            row.dataset.randonnee = rando.randonnee || '';
+            row.dataset.kms = rando.kms || '';
+            row.dataset.deniv = rando.deniv || '';
             row.innerHTML = `
                 <td>${e(rando.alt)}</td>
                 <td>${e(rando.niveaux)}</td>

@@ -39,6 +39,14 @@
         table.on('draw.dt', () => filterManager.updateResultsBar());
         filterManager.updateResultsBar();
 
+        // Met à jour les traces GPX affichées sur la minimap à chaque redessin
+        table.on('draw.dt', () => {
+            if (typeof window.updateMinimapGpx === 'function') {
+                // Petit délai pour laisser le DOM se mettre à jour
+                setTimeout(() => window.updateMinimapGpx(), 100);
+            }
+        });
+
         // Initialise les tooltips Bootstrap (en-têtes de colonnes)
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
 

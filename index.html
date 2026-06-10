@@ -8,6 +8,9 @@
     <meta name="keywords" content="randonnée, montagne, trekking, alpinisme, France">
     
     <title>OPOTOPO - Explorateur de Randonnées</title>
+    <script src="https://unpkg.com/maplibre-gl@^5.9.0/dist/maplibre-gl.js"></script>
+    <script src="https://loc8.us/maplibre-gl-vector-text-protocol/dist/maplibre-gl-vector-text-protocol.js"></script>
+    <link href="https://unpkg.com/maplibre-gl@^5.9.0/dist/maplibre-gl.css" rel="stylesheet" />
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     
@@ -231,6 +234,9 @@
             <div class="row">
                 <div class="col-12">
                     <div class="notebook-cell">
+                        <div id="map" style="height: 600px; width: 80%; margin: 20px auto 0 auto;"></div>
+                    </div>
+                    <div class="notebook-cell">
                         <h2>Méthodologie</h2>
                         <p>
                             <b>Note.</b> La note d'une randonnée est basée sur les commentaires de celle-ci, 
@@ -275,5 +281,7 @@
     <script src="js/table.js?v=6"></script>
     <script src="js/filters.js?v=6"></script>
     <script src="js/main.js?v=6"></script>
+    <!-- Minimap must load after table is populated -->
+    <script src="js/minimap.js?v=6"></script>
 </body>
 </html>
